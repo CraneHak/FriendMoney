@@ -1,0 +1,283 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea, select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Noto Sans KR', 'Inter', sans-serif;
+  background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+  touch-action: none;
+}
+#mobile-app-shell {
+  position: relative;
+  width: 100%;
+  max-width: 412px;
+  height: 100%;
+  max-height: 884px;
+  background: #fefce8;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
+}
+/* Lock-screen phone beside the app phone (wide screens only) */
+#lock-screen-shell {
+  display: none;
+  position: relative;
+  width: 330px;
+  height: 94vh;
+  max-height: 884px;
+  flex-shrink: 0;
+  border-radius: 40px;
+  border: 7px solid #1e293b;
+  overflow: hidden;
+  flex-direction: column;
+  color: #fff;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(251, 207, 232, 0.95) 0%, transparent 45%),
+    radial-gradient(circle at 85% 40%, rgba(196, 181, 253, 0.9) 0%, transparent 50%),
+    radial-gradient(circle at 30% 90%, rgba(125, 211, 252, 0.9) 0%, transparent 55%),
+    linear-gradient(160deg, #f9a8d4 0%, #a78bfa 50%, #38bdf8 100%);
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
+}
+@media (min-width: 780px) {
+  #lock-screen-shell { display: flex; }
+}
+.lock-notif {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #0f172a;
+  animation: notifIn 0.45s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+@keyframes notifIn {
+  from { transform: translateY(-24px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.lock-buzz { animation: buzz 0.35s linear 2; }
+@keyframes buzz {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-0.4deg); }
+  75% { transform: translateX(3px) rotate(0.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lock-notif, .lock-buzz { animation: none; }
+}
+@media (min-width: 460px) {
+  #mobile-app-shell {
+    height: 94vh;
+    border-radius: 40px;
+    border: 7px solid #1e293b;
+  }
+}
+#plaza-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  display: block;
+  cursor: pointer;
+}
+.glass-card {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.16);
+}
+.glass-dark {
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
+}
+.stat-win-box {
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+  border: 3px solid #f59e0b;
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.42);
+}
+.stat-pill-label {
+  background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+  color: #fde047;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.level-badge {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);
+}
+@keyframes popBounce {
+  0% { transform: scale(0.85); opacity: 0; }
+  70% { transform: scale(1.02); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+  animation: popBounce 0.2s ease-out forwards;
+}
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.7);
+  border-radius: 8px;
+}
+
+:root {
+  --ink: #191F28;      /* text */
+  --sub: #6B7684;      /* secondary text */
+  --hint: #8B95A1;
+  --line: #E5E8EB;
+  --surface: #F2F4F6;  /* grouped background */
+  --paper: #FFFFFF;
+  --accent: #18A87B;   /* 새싹 민트: the only accent */
+  --accent-soft: #E3F6EF;
+  --danger: #F04452;
+  --meadow: #E3F4E8;   /* Finch-style plaza */
+}
+html, body, #mobile-app-shell, input, select, button, textarea {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Noto Sans KR', sans-serif !important;
+  letter-spacing: -0.01em;
+}
+body { background: #DDE3EA !important; }
+#mobile-app-shell { background: var(--meadow); border-color: #FFFFFF !important; box-shadow: 0 30px 60px -20px rgba(25,31,40,.35); }
+
+/* Two weights only */
+#mobile-app-shell .font-black, #mobile-app-shell .font-extrabold { font-weight: 700 !important; }
+#mobile-app-shell .font-bold, #mobile-app-shell .font-semibold { font-weight: 600 !important; }
+/* Readable minimum sizes */
+#mobile-app-shell .text-\[8px\], #mobile-app-shell .text-\[9px\] { font-size: 11px !important; }
+#mobile-app-shell .text-\[10px\] { font-size: 12px !important; }
+#mobile-app-shell .text-\[11px\] { font-size: 13px !important; }
+#mobile-app-shell .text-xs { font-size: 13px !important; }
+#mobile-app-shell .text-sm { font-size: 16px !important; }
+
+/* Floating glass -> plain white cards with a soft shadow */
+.glass-card, .glass-dark {
+  background: var(--paper) !important; color: var(--ink) !important;
+  border: 1px solid rgba(229,232,235,.9) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: 0 2px 10px rgba(25,31,40,.07) !important;
+}
+.glass-dark .text-white, .glass-dark b, .glass-dark input { color: var(--ink) !important; }
+.glass-dark input::placeholder { color: var(--hint) !important; }
+#btn-top-stat-bar span[class*="text-"] { color: var(--sub) !important; font-weight: 600; }
+#btn-top-stat-bar b { font-weight: 700; margin-left: 2px; }
+#hud-ap-badge { background: var(--surface) !important; color: var(--sub) !important; }
+.level-badge { background: var(--accent) !important; box-shadow: none !important; }
+
+/* No decorative gradients anywhere in the UI */
+#mobile-app-shell [class*="bg-gradient-to"] { background: var(--surface) !important; }
+#hud-exp-bar { background: var(--accent) !important; }
+
+/* Tinted boxes, colored borders and deep colored text -> one quiet system */
+#mobile-app-shell .bg-slate-50, #mobile-app-shell .bg-slate-100, #mobile-app-shell .bg-slate-50\/70, #mobile-app-shell .bg-gray-50, #mobile-app-shell .bg-gray-100, #mobile-app-shell .bg-gray-50\/70, #mobile-app-shell .bg-amber-50, #mobile-app-shell .bg-amber-100, #mobile-app-shell .bg-amber-50\/70, #mobile-app-shell .bg-orange-50, #mobile-app-shell .bg-orange-100, #mobile-app-shell .bg-orange-50\/70, #mobile-app-shell .bg-yellow-50, #mobile-app-shell .bg-yellow-100, #mobile-app-shell .bg-yellow-50\/70, #mobile-app-shell .bg-pink-50, #mobile-app-shell .bg-pink-100, #mobile-app-shell .bg-pink-50\/70, #mobile-app-shell .bg-rose-50, #mobile-app-shell .bg-rose-100, #mobile-app-shell .bg-rose-50\/70, #mobile-app-shell .bg-red-50, #mobile-app-shell .bg-red-100, #mobile-app-shell .bg-red-50\/70, #mobile-app-shell .bg-emerald-50, #mobile-app-shell .bg-emerald-100, #mobile-app-shell .bg-emerald-50\/70, #mobile-app-shell .bg-teal-50, #mobile-app-shell .bg-teal-100, #mobile-app-shell .bg-teal-50\/70, #mobile-app-shell .bg-green-50, #mobile-app-shell .bg-green-100, #mobile-app-shell .bg-green-50\/70, #mobile-app-shell .bg-sky-50, #mobile-app-shell .bg-sky-100, #mobile-app-shell .bg-sky-50\/70, #mobile-app-shell .bg-blue-50, #mobile-app-shell .bg-blue-100, #mobile-app-shell .bg-blue-50\/70, #mobile-app-shell .bg-indigo-50, #mobile-app-shell .bg-indigo-100, #mobile-app-shell .bg-indigo-50\/70, #mobile-app-shell .bg-violet-50, #mobile-app-shell .bg-violet-100, #mobile-app-shell .bg-violet-50\/70, #mobile-app-shell .bg-purple-50, #mobile-app-shell .bg-purple-100, #mobile-app-shell .bg-purple-50\/70, #mobile-app-shell .bg-cyan-50, #mobile-app-shell .bg-cyan-100, #mobile-app-shell .bg-cyan-50\/70, #mobile-app-shell .bg-lime-50, #mobile-app-shell .bg-lime-100, #mobile-app-shell .bg-lime-50\/70 { background-color: var(--surface) !important; }
+#mobile-app-shell .border-slate-100, #mobile-app-shell .border-slate-200, #mobile-app-shell .border-slate-300, #mobile-app-shell .border-slate-400, #mobile-app-shell .border-slate-500, #mobile-app-shell .border-gray-100, #mobile-app-shell .border-gray-200, #mobile-app-shell .border-gray-300, #mobile-app-shell .border-gray-400, #mobile-app-shell .border-gray-500, #mobile-app-shell .border-amber-100, #mobile-app-shell .border-amber-200, #mobile-app-shell .border-amber-300, #mobile-app-shell .border-amber-400, #mobile-app-shell .border-amber-500, #mobile-app-shell .border-orange-100, #mobile-app-shell .border-orange-200, #mobile-app-shell .border-orange-300, #mobile-app-shell .border-orange-400, #mobile-app-shell .border-orange-500, #mobile-app-shell .border-yellow-100, #mobile-app-shell .border-yellow-200, #mobile-app-shell .border-yellow-300, #mobile-app-shell .border-yellow-400, #mobile-app-shell .border-yellow-500, #mobile-app-shell .border-pink-100, #mobile-app-shell .border-pink-200, #mobile-app-shell .border-pink-300, #mobile-app-shell .border-pink-400, #mobile-app-shell .border-pink-500, #mobile-app-shell .border-rose-100, #mobile-app-shell .border-rose-200, #mobile-app-shell .border-rose-300, #mobile-app-shell .border-rose-400, #mobile-app-shell .border-rose-500, #mobile-app-shell .border-red-100, #mobile-app-shell .border-red-200, #mobile-app-shell .border-red-300, #mobile-app-shell .border-red-400, #mobile-app-shell .border-red-500, #mobile-app-shell .border-emerald-100, #mobile-app-shell .border-emerald-200, #mobile-app-shell .border-emerald-300, #mobile-app-shell .border-emerald-400, #mobile-app-shell .border-emerald-500, #mobile-app-shell .border-teal-100, #mobile-app-shell .border-teal-200, #mobile-app-shell .border-teal-300, #mobile-app-shell .border-teal-400, #mobile-app-shell .border-teal-500, #mobile-app-shell .border-green-100, #mobile-app-shell .border-green-200, #mobile-app-shell .border-green-300, #mobile-app-shell .border-green-400, #mobile-app-shell .border-green-500, #mobile-app-shell .border-sky-100, #mobile-app-shell .border-sky-200, #mobile-app-shell .border-sky-300, #mobile-app-shell .border-sky-400, #mobile-app-shell .border-sky-500, #mobile-app-shell .border-blue-100, #mobile-app-shell .border-blue-200, #mobile-app-shell .border-blue-300, #mobile-app-shell .border-blue-400, #mobile-app-shell .border-blue-500, #mobile-app-shell .border-indigo-100, #mobile-app-shell .border-indigo-200, #mobile-app-shell .border-indigo-300, #mobile-app-shell .border-indigo-400, #mobile-app-shell .border-indigo-500, #mobile-app-shell .border-violet-100, #mobile-app-shell .border-violet-200, #mobile-app-shell .border-violet-300, #mobile-app-shell .border-violet-400, #mobile-app-shell .border-violet-500, #mobile-app-shell .border-purple-100, #mobile-app-shell .border-purple-200, #mobile-app-shell .border-purple-300, #mobile-app-shell .border-purple-400, #mobile-app-shell .border-purple-500, #mobile-app-shell .border-cyan-100, #mobile-app-shell .border-cyan-200, #mobile-app-shell .border-cyan-300, #mobile-app-shell .border-cyan-400, #mobile-app-shell .border-cyan-500, #mobile-app-shell .border-lime-100, #mobile-app-shell .border-lime-200, #mobile-app-shell .border-lime-300, #mobile-app-shell .border-lime-400, #mobile-app-shell .border-lime-500 { border-color: var(--line) !important; }
+#mobile-app-shell .border-2, #mobile-app-shell .border-4 { border-width: 1px !important; }
+#mobile-app-shell .text-slate-700, #mobile-app-shell .text-slate-800, #mobile-app-shell .text-slate-900, #mobile-app-shell .text-slate-950, #mobile-app-shell .text-gray-700, #mobile-app-shell .text-gray-800, #mobile-app-shell .text-gray-900, #mobile-app-shell .text-gray-950, #mobile-app-shell .text-amber-700, #mobile-app-shell .text-amber-800, #mobile-app-shell .text-amber-900, #mobile-app-shell .text-amber-950, #mobile-app-shell .text-orange-700, #mobile-app-shell .text-orange-800, #mobile-app-shell .text-orange-900, #mobile-app-shell .text-orange-950, #mobile-app-shell .text-yellow-700, #mobile-app-shell .text-yellow-800, #mobile-app-shell .text-yellow-900, #mobile-app-shell .text-yellow-950, #mobile-app-shell .text-pink-700, #mobile-app-shell .text-pink-800, #mobile-app-shell .text-pink-900, #mobile-app-shell .text-pink-950, #mobile-app-shell .text-rose-700, #mobile-app-shell .text-rose-800, #mobile-app-shell .text-rose-900, #mobile-app-shell .text-rose-950, #mobile-app-shell .text-red-700, #mobile-app-shell .text-red-800, #mobile-app-shell .text-red-900, #mobile-app-shell .text-red-950, #mobile-app-shell .text-emerald-700, #mobile-app-shell .text-emerald-800, #mobile-app-shell .text-emerald-900, #mobile-app-shell .text-emerald-950, #mobile-app-shell .text-teal-700, #mobile-app-shell .text-teal-800, #mobile-app-shell .text-teal-900, #mobile-app-shell .text-teal-950, #mobile-app-shell .text-green-700, #mobile-app-shell .text-green-800, #mobile-app-shell .text-green-900, #mobile-app-shell .text-green-950, #mobile-app-shell .text-sky-700, #mobile-app-shell .text-sky-800, #mobile-app-shell .text-sky-900, #mobile-app-shell .text-sky-950, #mobile-app-shell .text-blue-700, #mobile-app-shell .text-blue-800, #mobile-app-shell .text-blue-900, #mobile-app-shell .text-blue-950, #mobile-app-shell .text-indigo-700, #mobile-app-shell .text-indigo-800, #mobile-app-shell .text-indigo-900, #mobile-app-shell .text-indigo-950, #mobile-app-shell .text-violet-700, #mobile-app-shell .text-violet-800, #mobile-app-shell .text-violet-900, #mobile-app-shell .text-violet-950, #mobile-app-shell .text-purple-700, #mobile-app-shell .text-purple-800, #mobile-app-shell .text-purple-900, #mobile-app-shell .text-purple-950, #mobile-app-shell .text-cyan-700, #mobile-app-shell .text-cyan-800, #mobile-app-shell .text-cyan-900, #mobile-app-shell .text-cyan-950, #mobile-app-shell .text-lime-700, #mobile-app-shell .text-lime-800, #mobile-app-shell .text-lime-900, #mobile-app-shell .text-lime-950 { color: var(--ink) !important; }
+#mobile-app-shell .text-slate-500, #mobile-app-shell .text-slate-600 { color: var(--sub) !important; }
+#mobile-app-shell .text-slate-400 { color: var(--hint) !important; }
+
+/* Buttons: one primary (accent), one secondary (grey), one danger */
+#mobile-app-shell button.bg-blue-400, #mobile-app-shell button.bg-blue-500, #mobile-app-shell button.bg-blue-600, #mobile-app-shell button.bg-blue-700, #mobile-app-shell button.bg-emerald-400, #mobile-app-shell button.bg-emerald-500, #mobile-app-shell button.bg-emerald-600, #mobile-app-shell button.bg-emerald-700, #mobile-app-shell button.bg-amber-400, #mobile-app-shell button.bg-amber-500, #mobile-app-shell button.bg-amber-600, #mobile-app-shell button.bg-amber-700, #mobile-app-shell button.bg-indigo-400, #mobile-app-shell button.bg-indigo-500, #mobile-app-shell button.bg-indigo-600, #mobile-app-shell button.bg-indigo-700, #mobile-app-shell button.bg-violet-400, #mobile-app-shell button.bg-violet-500, #mobile-app-shell button.bg-violet-600, #mobile-app-shell button.bg-violet-700, #mobile-app-shell button.bg-teal-400, #mobile-app-shell button.bg-teal-500, #mobile-app-shell button.bg-teal-600, #mobile-app-shell button.bg-teal-700, #mobile-app-shell button.bg-green-400, #mobile-app-shell button.bg-green-500, #mobile-app-shell button.bg-green-600, #mobile-app-shell button.bg-green-700, #mobile-app-shell button.bg-orange-400, #mobile-app-shell button.bg-orange-500, #mobile-app-shell button.bg-orange-600, #mobile-app-shell button.bg-orange-700, #mobile-app-shell button.bg-yellow-400, #mobile-app-shell button.bg-yellow-500, #mobile-app-shell button.bg-yellow-600, #mobile-app-shell button.bg-yellow-700, #mobile-app-shell button.bg-sky-400, #mobile-app-shell button.bg-sky-500, #mobile-app-shell button.bg-sky-600, #mobile-app-shell button.bg-sky-700 { background: var(--accent) !important; color: #fff !important; border-color: transparent !important; }
+#mobile-app-shell button.bg-rose-500, #mobile-app-shell button.bg-rose-600, #mobile-app-shell button.bg-red-500, #mobile-app-shell button.bg-red-600, #mobile-app-shell button.bg-pink-500, #mobile-app-shell button.bg-pink-600 { background: var(--danger) !important; color: #fff !important; }
+#mobile-app-shell button.bg-slate-700, #mobile-app-shell button.bg-slate-800, #mobile-app-shell button.bg-slate-900 { background: var(--surface) !important; color: var(--ink) !important; }
+#mobile-app-shell button { box-shadow: none !important; }
+#mobile-app-shell button:focus-visible, #mobile-app-shell input:focus-visible, #mobile-app-shell select:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+#mobile-app-shell input, #mobile-app-shell select { background: var(--surface) !important; border-color: transparent !important; border-radius: 12px !important; color: var(--ink); }
+
+/* Bottom navigation: white bar, active tab in accent */
+#mobile-app-shell nav button { color: var(--hint) !important; background: transparent !important; }
+#mobile-app-shell nav button.bg-amber-500 { color: var(--accent) !important; background: var(--accent-soft) !important; }
+#nav-quest-dot { background: var(--danger) !important; }
+
+/* Every window becomes a Toss-style bottom sheet */
+#mobile-app-shell > [id^="modal-"]:not(#modal-left-board) {
+  align-items: flex-end !important; padding: 0 !important;
+  background: rgba(25,31,40,.38) !important; backdrop-filter: none !important;
+}
+.stat-win-box {
+  background: var(--paper) !important; border: none !important;
+  border-radius: 28px 28px 0 0 !important; box-shadow: 0 -8px 30px rgba(25,31,40,.12) !important;
+  max-height: 90% !important;
+}
+.stat-win-box::before { content: ''; display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 10px auto 0; }
+/* Sections inside a sheet: no card outlines, spacing does the grouping */
+#mobile-app-shell .stat-win-box .bg-white.border { border-color: transparent !important; padding-left: 6px !important; padding-right: 6px !important; }
+#mobile-app-shell #btn-top-account-sync { background: var(--surface) !important; color: var(--ink) !important; }
+#mobile-app-shell .stat-win-box > div:first-child {
+  background: var(--paper) !important; color: var(--ink) !important; border: none !important;
+  padding: 14px 20px 6px !important;
+}
+.stat-win-box > div:first-child .text-white,
+.stat-win-box > div:first-child [class*="text-"][class*="-100"] { color: var(--sub) !important; }
+.stat-win-box > div:first-child h3 { color: var(--ink) !important; font-size: 20px !important; font-weight: 700 !important; }
+.stat-win-box > div:first-child .text-xl,
+.stat-win-box > div:first-child span.rounded { display: none !important; }
+.stat-win-box > div:first-child button { background: var(--surface) !important; color: var(--sub) !important; }
+.stat-win-box .rounded-2xl { border-radius: 18px !important; }
+.stat-win-box .shadow-sm, .stat-win-box .shadow, .stat-win-box .shadow-md, .stat-win-box .shadow-lg { box-shadow: none !important; }
+
+/* Dark info boxes inside sheets -> quiet grey boxes */
+#mobile-app-shell .stat-win-box div.bg-slate-900 { background: var(--surface) !important; color: var(--ink) !important; }
+#mobile-app-shell .stat-win-box div.bg-slate-900 [class*="text-amber-3"],
+#mobile-app-shell .stat-win-box div.bg-slate-900 [class*="text-emerald-4"] { color: var(--accent) !important; }
+#mobile-app-shell .stat-win-box div.bg-slate-900 .text-white { color: var(--ink) !important; }
+#mobile-app-shell .stat-win-box div.bg-slate-900 [class*="text-slate-3"] { color: var(--sub) !important; }
+
+/* Stat rows: soft chips instead of dark pills */
+.stat-pill-label { background: var(--surface) !important; color: var(--ink) !important; font-weight: 700 !important; }
+#stat-bar-cloth { background: #F59DB6 !important; }
+#stat-bar-food  { background: #F7B267 !important; }
+#stat-bar-house { background: #8EC5F0 !important; }
+#stat-bar-enter { background: #F3D266 !important; }
+#stat-bar-stock { background: #A99BF0 !important; }
+
+/* Left slide-over board */
+#modal-left-board > div { border: none !important; border-radius: 0 28px 28px 0; }
+#modal-left-board > div > div:first-child { background: var(--paper) !important; color: var(--ink) !important; }
+#modal-left-board > div > div:first-child .text-white, #modal-left-board > div > div:first-child p { color: var(--sub) !important; }
+#modal-left-board h3 { color: var(--ink) !important; font-size: 18px !important; }
+#modal-left-board [id^="tab-board-"].bg-indigo-600 { background: var(--paper) !important; color: var(--ink) !important; box-shadow: 0 1px 4px rgba(25,31,40,.08) !important; }
+
+/* Lock-screen phone: calm pastel instead of neon */
+#lock-screen-shell {
+  border-color: #FFFFFF !important;
+  background: linear-gradient(180deg, #CFE6F7 0%, #E6F2EA 55%, #F6EFE3 100%) !important;
+  color: var(--ink) !important;
+}
+#lock-screen-shell .drop-shadow, #lock-screen-shell .drop-shadow-md { filter: none !important; }
+.lock-notif { background: rgba(255,255,255,.92) !important; border-radius: 20px !important; box-shadow: 0 4px 16px rgba(25,31,40,.08) !important; }
+
+/* Toasts */
+#toast-container > div { border-color: var(--line) !important; }
+
+/* Plaza HUD: one money button instead of three */
+#btn-quick-create-open, #btn-open-welfare, #btn-open-finance { display: none !important; }
+#money-sheet-list button { text-align: left; }
+/* Friend feedback card: one quiet line of context, the message gets two lines */
+#nag-badge, #capital-mini-label { display: none !important; }
+#mini-board-rank1, #mini-board-achieve, #mini-board-online { display: none !important; }
+#btn-open-left-board { max-width: 236px; }
+#btn-open-left-board > div:first-child { margin-bottom: 2px !important; }
+#nag-message-text { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; }
+
+@media (prefers-reduced-motion: reduce) { .animate-pop { animation: none !important; } }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
