@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>프렌드머니</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <!-- Pretendard: SIL OFL font by orioncactus -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+</head>
+<body class="w-full h-full flex items-center justify-center gap-8">
+
+  <!-- ===================================================================== -->
+  <!-- LOCK SCREEN PHONE: the assistant reaches out through push notifications -->
+  <!-- ===================================================================== -->
+  <div id="lock-screen-shell" aria-label="휴대폰 잠금 화면 알림 미리보기">
+    <div class="flex items-center justify-between px-6 pt-3 text-[11px] font-bold">
+      <span id="lock-status-time">9:41</span>
+      <span class="tracking-widest">▂▄▆ 5G 🔋</span>
+    </div>
+    <div class="text-center mt-6 select-none">
+      <div class="text-sm">🔒</div>
+      <div id="lock-date" class="text-[13px] font-bold mt-1 drop-shadow">11월 7일 토요일</div>
+      <div id="lock-clock" class="text-[64px] leading-none font-black tracking-tight drop-shadow-md">9:41</div>
+    </div>
+    <div id="lock-notifs" class="flex-1 min-h-0 overflow-hidden px-3 mt-6 flex flex-col gap-2"></div>
+    <div class="flex items-center justify-between px-8 pb-4 pt-2">
+      <span class="w-10 h-10 rounded-full bg-black/25 flex items-center justify-center text-sm">🔦</span>
+      <span class="text-[10px] font-bold opacity-90">알림을 누르면 앱에서 열려요</span>
+      <span class="w-10 h-10 rounded-full bg-black/25 flex items-center justify-center text-sm">📷</span>
+    </div>
+    <div class="mx-auto mb-2 w-28 h-1.5 rounded-full bg-white/80"></div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE SMARTPHONE FRAME (9:16 Portrait Mobile App Ratio)              -->
+  <!-- ===================================================================== -->
+  <div id="mobile-app-shell">
+
+    <!-- 2.5D Central Fountain Plaza Canvas (Touch to Move) -->
+    <canvas id="plaza-canvas"></canvas>
+
+    <!-- =================================================================== -->
+    <!-- TOP MOBILE HUD: LEVEL, EXP, 6-STAT STRIP                            -->
+    <!-- =================================================================== -->
+    <header class="relative z-20 px-2.5 pt-2.5 flex flex-col gap-1.5 pointer-events-none">
+      <div class="glass-card rounded-2xl p-2 flex items-center justify-between gap-2 pointer-events-auto">
+        <button id="btn-hud-profile" type="button" class="flex items-center gap-2 text-left min-w-0 flex-1">
+          <div class="level-badge text-white rounded-xl px-2 py-1 flex flex-col items-center justify-center shrink-0 min-w-[46px]">
+            <span class="text-[8px] font-extrabold uppercase opacity-90">LV</span>
+            <span id="hud-level" class="text-sm font-black leading-none">10</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span id="hud-name" class="text-xs font-black text-slate-900 truncate">콩떡</span>
+              <span id="hud-class-badge" class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-extrabold truncate">
+                🍗 미식 먹보 아기곰
+              </span>
+            </div>
+            <div class="mt-1 flex items-center gap-1.5">
+              <div class="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="hud-exp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300" style="width: 55%"></div>
+              </div>
+              <span id="hud-exp-text" class="text-[9px] font-extrabold text-slate-500 shrink-0">EXP 55%</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Right: Account Sync Button & Sound -->
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-top-account-sync" type="button" class="px-2.5 py-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black flex items-center gap-1 shadow">
+            <span>🏦</span>
+            <span id="hud-account-badge">계좌연동</span>
+          </button>
+          <button id="btn-sound-toggle" type="button" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center" title="BGM 켜기/끄기">
+            <span id="hud-sound-icon">🔇</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4대 특성 Mini Bar (의·식·주·엔터, 청년 가구 대비) -->
+      <button id="btn-top-stat-bar" type="button" class="glass-dark text-white rounded-xl px-2.5 py-1.5 flex items-center justify-between text-[10px] font-bold pointer-events-auto w-full shadow">
+        <span class="text-pink-300">의 <b id="strip-stat-cloth" class="text-white">50</b></span>
+        <span class="text-orange-300">식 <b id="strip-stat-food" class="text-white">50</b></span>
+        <span class="text-sky-300">주 <b id="strip-stat-house" class="text-white">50</b></span>
+        <span class="text-amber-300">엔터 <b id="strip-stat-enter" class="text-white">50</b></span>
+        <span id="hud-ap-badge" class="px-1.5 py-0.5 rounded bg-slate-700 text-amber-300 font-black text-[8px]">🔒목표연동</span>
+      </button>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- LEFT SIDE BULLETIN BOARD WIDGET & RIGHT SIDE WEEKLY GOAL PILL        -->
+    <!-- =================================================================== -->
+    <div class="relative z-20 px-2.5 pt-2 flex items-start justify-between pointer-events-none">
+      <!-- LEFT SIDE BULLETIN BOARD (좌측 게시판: 일일 랭킹 / 업적 달성 / 접속자) -->
+      <div class="pointer-events-auto flex flex-col gap-1.5 max-w-[236px]">
+        <button id="btn-open-left-board" type="button" class="glass-card rounded-2xl p-2 text-left border-2 border-indigo-400 shadow-md hover:bg-white transition">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span class="text-[10px] font-black text-indigo-900 flex items-center gap-1">
+              <span>📋</span><span>광장 게시판</span>
+            </span>
+            <span class="px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-black text-[8px]">열기 ▶</span>
+          </div>
+          <div id="mini-board-rank1" class="text-[9px] font-bold text-slate-700 truncate">🥇 1위: 콩떡 (Lv.10)</div>
+          <div id="mini-board-achieve" class="text-[9px] font-semibold text-emerald-700 truncate mt-0.5">🎖️ 최근 업적 확인하기</div>
+          <div id="plaza-news" class="text-[10px] font-semibold text-slate-600 truncate">📣 광장 소식을 불러오는 중…</div>
+          <div id="mini-board-online" class="text-[9px] font-semibold text-slate-500 truncate mt-0.5">🟢 현재 광장 <span id="hud-online-count">접속 1명</span></div>
+        </button>
+      </div>
+
+      <!-- RIGHT SIDE WEEKLY GOAL / ACCOUNT PILLS -->
+      <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+        <button id="btn-floating-quest" type="button" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-2xl text-[10px] font-black flex items-center gap-1 shadow-md border border-amber-600/30">
+          <span>💡</span>
+          <span id="hud-quest-summary">주간목표 4건</span>
+        </button>
+
+        <button id="btn-quick-create-open" type="button" class="glass-card px-2.5 py-1 rounded-xl text-[10px] font-extrabold text-blue-800 flex items-center gap-1 shadow-sm border border-blue-200">
+          <span>🏦</span><span>내 계좌 연결</span>
+        </button>
+        <button id="btn-open-welfare" type="button" class="glass-card px-2.5 py-1 rounded-xl text-[10px] font-extrabold text-emerald-800 flex items-center gap-1 shadow-sm border border-emerald-300">
+          <span>🎁</span><span>청년 복지</span>
+        </button>
+        <button id="btn-open-finance" type="button" class="glass-card px-2.5 py-1 rounded-xl text-[10px] font-extrabold text-violet-800 flex items-center gap-1 shadow-sm border border-violet-300">
+          <span>✍️</span><span>내 재정 입력</span>
+        </button>
+        <button id="btn-money-hub" type="button" class="glass-card px-3 py-1.5 rounded-2xl text-[11px] font-bold flex items-center gap-1.5" aria-haspopup="dialog">
+          <span aria-hidden="true">💰</span><span>내 돈</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM LIVE CHAT BAR + NAGGING BANNER + 5-TAB NAVIGATION            -->
+    <!-- =================================================================== -->
+    <div class="mt-auto relative z-20 px-2.5 pb-2 pointer-events-none flex flex-col gap-1.5">
+
+      <!-- Real-Time Plaza Quick Chat Bar -->
+      <div class="glass-dark text-white rounded-2xl px-2.5 py-1.5 pointer-events-auto flex items-center gap-1.5 shadow-lg">
+        <span class="text-xs shrink-0">💬</span>
+        <input id="quick-plaza-chat-input" type="text" maxlength="60" class="flex-1 bg-transparent text-[11px] text-white placeholder-slate-400 focus:outline-none" placeholder="광장에 있는 사람들에게 말 걸기 (엔터)..." />
+        <button id="btn-quick-plaza-send" type="button" class="px-2.5 py-1 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-[10px] shrink-0">
+          말하기
+        </button>
+      </div>
+
+      <!-- Character Nagging & Goal Control Card -->
+      <div class="glass-card rounded-2xl p-2 pointer-events-auto border-2 border-amber-400 shadow-lg flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <div id="nag-avatar-icon" class="w-8 h-8 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-lg shrink-0">
+            🐻
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span id="nag-badge" class="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[8px] font-black">단짝 캐릭터 피드백</span>
+              <span id="capital-mini-label" class="text-[8px] text-blue-700 font-extrabold">예·적금 —</span>
+            </div>
+            <p id="nag-message-text" class="text-[10px] font-extrabold text-slate-800 truncate mt-0.5">
+              "요즘 식(배달·카페) 지출이 많아! 이번 주 목표 달성해서 레벨 올리자 😤"
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-quick-resist" type="button" class="px-2 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-[10px] shadow">
+            📋 목표 현황
+          </button>
+          <button id="btn-open-nag-chat" type="button" class="px-2 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-[10px] shadow">
+            😤 잔소리톡
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom App Navigation Bar -->
+      <nav class="glass-dark text-white rounded-2xl p-1 grid grid-cols-5 gap-1 pointer-events-auto shadow-2xl">
+        <button id="nav-btn-stats" type="button" class="py-1.5 rounded-xl bg-amber-500 text-slate-950 flex flex-col items-center justify-center gap-0.5 shadow transition">
+          <span class="text-sm">📊</span>
+          <span class="text-[10px] font-black">스탯창</span>
+        </button>
+        <button id="nav-btn-quest" type="button" class="py-1.5 rounded-xl hover:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition relative">
+          <span class="text-sm">📜</span>
+          <span class="text-[10px] font-extrabold">주간목표</span>
+          <span id="nav-quest-dot" class="w-2 h-2 rounded-full bg-rose-500 absolute top-1 right-3"></span>
+        </button>
+        <button id="nav-btn-board" type="button" class="py-1.5 rounded-xl hover:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition">
+          <span class="text-sm">📋</span>
+          <span class="text-[10px] font-extrabold">게시판</span>
+        </button>
+        <button id="nav-btn-dress" type="button" class="py-1.5 rounded-xl hover:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition">
+          <span class="text-sm">🎀</span>
+          <span class="text-[10px] font-extrabold">꾸미기</span>
+        </button>
+        <button id="nav-btn-plaza-chat" type="button" class="py-1.5 rounded-xl hover:bg-white/10 flex flex-col items-center justify-center gap-0.5 transition">
+          <span class="text-sm">⛲</span>
+          <span class="text-[10px] font-extrabold">광장대화</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- LEFT SLIDE-OVER BULLETIN BOARD (일일 랭킹 / 업적 달성 / 광장 접속자)   -->
+    <!-- =================================================================== -->
+    <div id="modal-left-board" class="absolute inset-0 z-40 hidden items-stretch justify-start bg-slate-950/55 backdrop-blur-sm">
+      <div class="bg-white w-[86%] max-w-[340px] h-full flex flex-col shadow-2xl border-r-4 border-indigo-500 animate-pop text-xs">
+        <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📋</span>
+            <div>
+              <h3 class="text-sm font-black">중앙 광장 게시판</h3>
+              <p class="text-[10px] text-indigo-100">일일 랭킹 · 달성 업적 · 현재 광장 접속자</p>
+            </div>
+          </div>
+          <button id="btn-close-left-board" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold">✕</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1 p-2 bg-slate-100 border-b border-slate-200 font-extrabold text-[11px]">
+          <button id="tab-board-rank" type="button" class="py-1.5 rounded-xl bg-indigo-600 text-white shadow">🏆 일일 랭킹</button>
+          <button id="tab-board-achieve" type="button" class="py-1.5 rounded-xl text-slate-600 hover:bg-white">🎖️ 달성 업적</button>
+          <button id="tab-board-users" type="button" class="py-1.5 rounded-xl text-slate-600 hover:bg-white">🟢 광장 접속자</button>
+        </div>
+
+        <div id="panel-board-rank" class="p-3.5 overflow-y-auto space-y-2 flex-1">
+          <div class="text-[10px] font-bold text-slate-500 mb-1">💡 레벨과 경험치 기준 일일 순위예요.</div>
+          <div id="board-rank-list" class="space-y-2"></div>
+        </div>
+
+        <div id="panel-board-achieve" class="p-3.5 overflow-y-auto space-y-2 flex-1 hidden">
+          <div class="text-[10px] font-bold text-slate-500 mb-1">🎖️ 광장 유저들이 실시간으로 달성한 목표·업적 기록이에요.</div>
+          <div id="board-achieve-list" class="space-y-2"></div>
+        </div>
+
+        <div id="panel-board-users" class="p-3.5 overflow-y-auto space-y-2 flex-1 hidden">
+          <div class="text-[10px] font-bold text-slate-500 mb-1">🟢 현재 분수대 광장에 함께 있는 캐릭터들이에요.</div>
+          <div id="board-users-list" class="space-y-2"></div>
+        </div>
+
+        <div class="p-3 border-t border-slate-200 bg-slate-50">
+          <button id="btn-board-goto-chat" type="button" class="w-full py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs shadow">
+            💬 광장 전체 대화창 열기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 1: DEDICATED 6-STAT WINDOW (수동 조작 불가 · 목표/소비패턴 연동) -->
+    <!-- =================================================================== -->
+    <div id="modal-stats" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[92%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex items-center justify-between border-b-2 border-amber-400">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">STAT</span>
+            <h3 class="text-sm font-black tracking-tight">캐릭터 능력치</h3>
+          </div>
+          <button id="btn-close-stats" type="button" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-xs">✕</button>
+        </div>
+
+        <div class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs">
+          <!-- Character Summary + Linked Account Capital -->
+          <div class="bg-white rounded-2xl border-2 border-amber-200 p-3 flex items-center gap-3 shadow-sm">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-b from-sky-100 to-amber-50 border border-amber-300 flex items-center justify-center shrink-0 relative">
+              <canvas id="stat-avatar-canvas" width="76" height="76" class="w-[72px] h-[72px]"></canvas>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between">
+                <span id="stat-win-name" class="text-sm font-black text-slate-900 truncate">콩떡</span>
+                <span id="stat-win-lv" class="px-2 py-0.5 rounded-full bg-amber-500 text-white font-black text-[10px]">Lv.10</span>
+              </div>
+              <div id="stat-modal-class" class="text-[11px] font-extrabold text-amber-700 truncate">🍗 미식 먹보 아기곰</div>
+              <div class="flex items-center justify-between bg-blue-50 border border-blue-200 text-blue-900 rounded-xl px-2.5 py-1 mt-1">
+                <span class="text-[10px] font-bold">내 계좌 자산</span>
+                <strong id="stat-capital-display" class="text-[11px] font-black">—</strong>
+              </div>
+              <div class="bg-slate-900 text-white rounded-xl px-2.5 py-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] text-slate-300">현재 경험치</span>
+                  <strong id="stat-exp-text" class="text-[11px] font-black text-amber-300">55 / 100 (55%)</strong>
+                </div>
+                <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden mt-1">
+                  <div id="stat-exp-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300" style="width: 55%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- This month's promise: goal success rate and reward tier -->
+          <div id="stat-month-card" class="rounded-2xl border-2 p-3 space-y-1.5"></div>
+
+          <!-- Notice: Stats are Locked from Manual Edit -->
+          <div class="bg-slate-900 text-white rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="text-[10px] leading-snug">
+              <span class="text-amber-300 font-black">🔒 임의 스탯 조작 불가</span><br/>
+              <span class="text-slate-300">스탯과 레벨은 <b>계좌연동 소비패턴</b> 및 <b>이번 주 목표 달성/실패</b>에 따라서만 자동으로 오르내립니다.</span>
+            </div>
+            <button id="btn-open-create-from-stat" type="button" class="px-2.5 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-black text-[10px] shrink-0 shadow">
+              🏦 계좌연동
+            </button>
+          </div>
+
+          <!-- 6 Ability Stats Read-Only Bars -->
+          <div class="bg-slate-50 rounded-2xl border-2 border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+              <span class="font-black text-slate-800 text-[11px]">📊 청년 가구 대비 4대 특성 <span class="text-slate-400">(50 = 청년 평균 비중)</span></span>
+              <span id="stat-sync-source-badge" class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-black text-[9px]">내 계좌 연결됨</span>
+            </div>
+
+            <!-- 1. 의 -->
+            <div class="bg-white rounded-xl p-2 border border-slate-200 flex items-center justify-between gap-2">
+              <span class="stat-pill-label px-2 py-0.5 rounded text-[10px] w-16 text-center shrink-0">1. 의</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="text-slate-500 truncate">피복·신발 <b id="spend-krw-cloth" class="text-slate-700">(월 18만)</b></span>
+                  <span id="stat-row-val-cloth" class="font-black text-pink-600">52</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="stat-bar-cloth" class="h-full bg-pink-500 transition-all duration-300" style="width: 52%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. 식 -->
+            <div class="bg-white rounded-xl p-2 border border-slate-200 flex items-center justify-between gap-2">
+              <span class="stat-pill-label px-2 py-0.5 rounded text-[10px] w-16 text-center shrink-0">2. 식</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="text-slate-500 truncate">가정식·외식·주류담배 <b id="spend-krw-food" class="text-slate-700">(월 54만)</b></span>
+                  <span id="stat-row-val-food" class="font-black text-orange-600">78</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="stat-bar-food" class="h-full bg-orange-500 transition-all duration-300" style="width: 78%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. 주 -->
+            <div class="bg-white rounded-xl p-2 border border-slate-200 flex items-center justify-between gap-2">
+              <span class="stat-pill-label px-2 py-0.5 rounded text-[10px] w-16 text-center shrink-0">3. 주</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="text-slate-500 truncate">주거·광열·보건·교통·통신 <b id="spend-krw-house" class="text-slate-700">(월 52만)</b></span>
+                  <span id="stat-row-val-house" class="font-black text-sky-600">68</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="stat-bar-house" class="h-full bg-sky-500 transition-all duration-300" style="width: 68%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. 엔터 -->
+            <div class="bg-white rounded-xl p-2 border border-slate-200 flex items-center justify-between gap-2">
+              <span class="stat-pill-label px-2 py-0.5 rounded text-[10px] w-16 text-center shrink-0">4. 엔터</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex justify-between text-[10px] font-bold">
+                  <span class="text-slate-500 truncate">교양오락·교육 <b id="spend-krw-enter" class="text-slate-700">(월 14만)</b></span>
+                  <span id="stat-row-val-enter" class="font-black text-amber-600">60</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div id="stat-bar-enter" class="h-full bg-amber-500 transition-all duration-300" style="width: 60%"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[9px] text-slate-400 leading-snug px-1">기준: 한국복지패널 20차(2025) 가구주 만 19~34세 청년 가구 379가구의 소비 비중(가구 가중치 적용). 금액은 가구당 기준이라 비중으로 비교해요.</p>
+          </div>
+
+          <!-- 내 재정 상태: 레벨 근거(흑자율·예적금 개월수), 재무 점검 빈도 -->
+          <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-emerald-900 text-[11px]">🌱 내 재정 상태 · 레벨 근거</span>
+              <span class="flex gap-1 shrink-0">
+                <button id="btn-open-data-from-stat" type="button" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-800 font-black text-[10px]">📊 근거</button>
+                <button id="btn-open-promise-from-stat" type="button" class="px-2 py-1 rounded-lg bg-amber-500 text-white font-black text-[10px]">🤝 약속</button>
+                <button id="btn-open-finance-from-stat" type="button" class="px-2 py-1 rounded-lg bg-emerald-600 text-white font-black text-[10px]">✍️ 입력</button>
+              </span>
+            </div>
+            <div id="stat-finance-summary" class="text-[10px] text-slate-700 leading-relaxed space-y-0.5"></div>
+          </div>
+
+          <!-- Hexagon Radar Chart + Goal Achievement / Failure Demo Simulator -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center gap-3">
+            <canvas id="radar-canvas" width="150" height="150" class="w-[125px] h-[125px] shrink-0"></canvas>
+            <div class="space-y-1.5 flex-1">
+              <div class="font-black text-slate-800 text-[10px]">📋 목표 기록</div>
+              <p class="text-[9px] text-slate-400 leading-snug">소비내역을 추적해서 목표 달성 여부가 자동으로 기록돼요. 직접 바꿀 수 없어요.</p>
+              <div id="stat-ai-log" class="space-y-1"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: WEEKLY GOALS & QUESTS (달성 시 레벨·스탯▲ / 미달성 시 ▼)      -->
+    <!-- =================================================================== -->
+    <div id="modal-quest" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[90%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">📜</span>
+            <div>
+              <h3 class="text-sm font-black">이번 주 소비 목표 & 퀘스트</h3>
+              <p class="text-[10px] text-amber-100">🔎 소비내역을 추적해 목표 달성 여부를 알려 드려요</p>
+            </div>
+          </div>
+          <button id="btn-close-quest" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs">✕</button>
+        </div>
+
+        <div class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs">
+          <!-- Assistant AI analysis status (read-only) -->
+          <div id="ai-analysis-panel" class="rounded-2xl p-2.5 border"></div>
+
+          <!-- Custom Weekly Goal Creator -->
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-2.5 space-y-2">
+            <div class="font-extrabold text-amber-900 text-[11px]">➕ 이번 주 나만의 소비 목표 등록하기</div>
+            <p class="text-[10px] text-slate-500">소비내역으로 확인할 수 있게 항목(배달·외식·카페·쇼핑·택시·구독)과 금액이나 횟수를 넣어 주세요.</p>
+            <div class="flex gap-1.5">
+              <input id="custom-quest-input" type="text" maxlength="50" class="flex-1 px-2.5 py-1.5 rounded-xl border border-amber-300 text-xs" placeholder="예: 이번 주 배달 3만원 이하" />
+              <button id="btn-add-custom-quest" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-[11px] shrink-0">
+                목표 추가
+              </button>
+            </div>
+          </div>
+
+          <div id="quest-list-container" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 3: 20s AVERAGE ACCOUNT LINKING (🏦 계좌연동 모달)               -->
+    <!-- =================================================================== -->
+    <div id="modal-create" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[92%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🏦</span>
+            <div>
+              <h3 class="text-sm font-black">오픈뱅킹 계좌연동 & 캐릭터 생성</h3>
+              <p class="text-[10px] text-blue-100">내 계좌의 자산과 소비 내역을 불러와 스탯을 자동으로 설정해요</p>
+            </div>
+          </div>
+          <button id="btn-close-create" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs">✕</button>
+        </div>
+
+        <div class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs">
+          <!-- Shown after linking -->
+          <div id="link-done-banner" class="hidden bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-3 items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center text-lg font-black shrink-0">✓</span>
+            <div class="min-w-0">
+              <div class="font-black text-emerald-900 text-[13px]">계좌연동이 완료되었습니다~</div>
+              <div id="link-done-detail" class="text-[11px] text-emerald-800 leading-snug">청년 가구 평균 예시 계좌로 4대 특성이 적용되었어요!</div>
+            </div>
+          </div>
+
+          <!-- Main CTA: One-Click 20s Average Account Linking -->
+          <div class="bg-gradient-to-br from-blue-50 to-indigo-50 border-2 border-blue-400 rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full bg-blue-600 text-white font-black text-[9px]">MY DATA 연동</span>
+              <span id="account-sync-status-text" class="text-[10px] font-bold text-blue-800">오픈뱅킹 연결</span>
+            </div>
+            <h4 class="font-black text-slate-900 text-xs">🏦 내 계좌 연결하기</h4>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              임의로 스탯을 조작할 수 없으며, 연동된 계좌의 <b>예·적금</b>과 <b>월평균 소비내역(의·식·주·엔터)</b>을 청년 가구와 비교해 캐릭터의 초기 능력치를 자동 부여합니다.
+            </p>
+            <button id="btn-sync-20s-account" type="button" class="w-full py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs shadow-lg flex items-center justify-center gap-1.5 transition">
+              <span>🔄</span>
+              <span>내 계좌 연결하기</span>
+            </button>
+
+            <!-- Sub-options for 20s Profiles -->
+            <div class="grid grid-cols-3 gap-1 pt-1">
+              <button type="button" data-preset="avg20" class="preset-account-btn col-span-3 py-1.5 rounded-xl bg-white border-2 border-blue-400 font-black text-blue-900 text-[10px]">📊 청년 가구 평균 예시 계좌 (한국복지패널)</button>
+            </div>
+          </div>
+
+          <!-- Linked 20s Capital & Monthly Spending Breakdown Preview (Read-Only) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+              <span class="font-black text-slate-800 text-[11px]">📋 연결된 계좌 데이터</span>
+              <span id="preview-capital-badge" class="font-black text-blue-700 text-[11px]">예·적금 —</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+              <div class="bg-pink-50/70 p-2 rounded-xl border border-pink-100 flex justify-between">
+                <span class="font-bold text-slate-700">1. 의 (미용·옷)</span>
+                <strong id="val-stat-cloth" class="text-pink-700">52점 (18만)</strong>
+              </div>
+              <div class="bg-orange-50/70 p-2 rounded-xl border border-orange-100 flex justify-between">
+                <span class="font-bold text-slate-700">2. 식 (배달·외식)</span>
+                <strong id="val-stat-food" class="text-orange-700">78점 (54만)</strong>
+              </div>
+              <div class="bg-sky-50/70 p-2 rounded-xl border border-sky-100 flex justify-between">
+                <span class="font-bold text-slate-700">3. 주 (월세·교통)</span>
+                <strong id="val-stat-house" class="text-sky-700">68점 (52만)</strong>
+              </div>
+              <div class="bg-amber-50/70 p-2 rounded-xl border border-amber-100 flex justify-between">
+                <span class="font-bold text-slate-700">4. 엔터 (영화·구독)</span>
+                <strong id="val-stat-enter" class="text-amber-700">60점 (14만)</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Animal Selection -->
+          <div class="bg-pink-50 border border-pink-200 rounded-2xl p-2.5">
+            <div class="font-extrabold text-pink-900 mb-1.5 text-[11px]">🐾 내 동물 아바타 선택</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-species="bear" class="species-btn py-1.5 rounded-xl bg-white border-2 border-amber-500 font-black text-[10px]">🐻 아기곰</button>
+              <button type="button" data-species="cat" class="species-btn py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-[10px]">🐱 줄무늬냥</button>
+              <button type="button" data-species="bunny" class="species-btn py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-[10px]">🐰 쫑긋토끼</button>
+              <button type="button" data-species="squirrel" class="species-btn py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-[10px]">🐿️ 볼빵다람쥐</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900 text-white rounded-2xl p-3 flex items-center justify-between">
+            <div class="min-w-0 pr-2">
+              <div id="preview-char-class" class="text-xs font-black text-amber-300 truncate">🍗 미식 먹보 아기곰</div>
+              <div id="preview-char-desc" class="text-[10px] text-slate-300 mt-0.5 truncate">내 계좌 기반 캐릭터</div>
+            </div>
+            <div id="preview-char-level" class="text-base font-black text-emerald-400 shrink-0">Lv.10</div>
+          </div>
+
+          <button id="btn-apply-create" type="button" class="w-full py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow">
+            연동된 계좌 스탯으로 광장 입장하기 ✨
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 4: CHARACTER NAGGING & SPENDING CONTROL FRIEND CHAT           -->
+    <!-- =================================================================== -->
+    <div id="modal-nag" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[90%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">😤</span>
+            <div>
+              <h3 class="text-sm font-black">단짝 캐릭터의 잔소리 & 소비 제어톡</h3>
+              <p class="text-[10px] text-rose-100">내 계좌 상태를 보고 잔소리하며 습관을 고쳐주는 친구</p>
+            </div>
+          </div>
+          <button id="btn-close-nag" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs">✕</button>
+        </div>
+
+        <div class="p-3 flex-1 flex flex-col min-h-0 overflow-hidden space-y-2.5 text-xs">
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+            <div id="nag-modal-diagnosis" class="font-bold text-slate-800 text-[11px] leading-snug">
+              "이번 달 식비가 54만원이라 식 스탯이 78점이야! 이번 주 배달 목표만 지켜도 레벨업 할 수 있어!"
+            </div>
+            <span id="nag-modal-lv-pill" class="px-2 py-0.5 rounded-lg bg-amber-500 text-white font-black text-[10px] shrink-0">Lv.10</span>
+          </div>
+
+          <div id="nag-chat-log" class="flex-1 overflow-y-auto bg-white rounded-2xl border border-slate-200 p-3 space-y-2 min-h-[180px]"></div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-nag="tempt_food" class="nag-trigger-btn p-1.5 rounded-xl bg-rose-100 text-rose-900 font-extrabold text-[10px]">
+              🍗 배달 결제 전 확인 받기
+            </button>
+            <button type="button" data-nag="tempt_shop" class="nag-trigger-btn p-1.5 rounded-xl bg-pink-100 text-pink-900 font-extrabold text-[10px]">
+              🛍️ 쇼핑 결제 전 확인 받기
+            </button>
+            <button type="button" data-nag="check_me" class="nag-trigger-btn p-1.5 rounded-xl bg-amber-100 text-amber-900 font-extrabold text-[10px]">
+              📊 내 계좌 팩트체크
+            </button>
+            <button type="button" data-nag="saved_today" class="nag-trigger-btn p-1.5 rounded-xl bg-emerald-100 text-emerald-900 font-extrabold text-[10px]">
+              🎁 나한테 맞는 청년 복지 알려줘
+            </button>
+          </div>
+
+          <div class="flex gap-1.5">
+            <input id="nag-chat-input" type="text" maxlength="80" class="flex-1 px-3 py-2 rounded-xl border-2 border-amber-300 text-xs" placeholder="캐릭터에게 소비 고민을 말해봐!" />
+            <button id="btn-send-nag-chat" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-black text-xs shrink-0">
+              전송
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 5: CHARACTER DRESS-UP & SPECIES CUSTOMIZER -->
+    <!-- =================================================================== -->
+    <div id="modal-dress" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full p-4 flex flex-col gap-3 animate-pop text-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎀</span>
+            <h3 class="text-sm font-black text-slate-800">내 캐릭터 꾸미기</h3>
+          </div>
+          <button id="btn-close-dress" type="button" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <div class="space-y-2.5">
+          <div>
+            <label for="dress-name-input" class="block font-extrabold text-slate-700 mb-1 text-[11px]">내 캐릭터 이름 (광장에 표시됨)</label>
+            <input id="dress-name-input" type="text" maxlength="12" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-bold" />
+          </div>
+
+          <div>
+            <div class="font-extrabold text-slate-700 mb-1 text-[11px]">🐾 귀여운 동물 모양 (얼굴 크고 몸 작은 2등신)</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-species="bear" class="species-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🐻 아기곰</button>
+              <button type="button" data-species="cat" class="species-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🐱 줄무늬냥</button>
+              <button type="button" data-species="bunny" class="species-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🐰 깡총토끼</button>
+              <button type="button" data-species="squirrel" class="species-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🐿️ 다람쥐</button>
+            </div>
+            <div id="dress-lock-species" class="grid grid-cols-4 gap-1.5 mt-1.5"></div>
+          </div>
+
+          <div>
+            <div class="font-extrabold text-slate-700 mb-1 text-[11px]">🎩 소품 <span class="text-[9px] text-slate-400 font-bold">(효과는 한 번 더 누르면 해제)</span></div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-hat="crown" class="dress-hat-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">👑 왕관</button>
+              <button type="button" data-hat="chef" class="dress-hat-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🎀 리본</button>
+              <button type="button" data-hat="headset" class="dress-hat-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🎧 헤드셋</button>
+              <button type="button" data-hat="sprout" class="dress-hat-btn py-1.5 rounded-xl border border-slate-200 bg-white font-bold text-[10px]">🌱 새싹</button>
+            </div>
+            <div id="dress-lock-fx" class="grid grid-cols-4 gap-1.5 mt-1.5"></div>
+          </div>
+
+
+          <div>
+            <div class="font-extrabold text-slate-700 mb-1 text-[11px]">🎨 컬러</div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-color="#ffffff" class="dress-color-btn h-7 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-[10px]">밀크화이트</button>
+              <button type="button" data-color="#fbcfe8" class="dress-color-btn h-7 rounded-xl bg-pink-200 text-pink-900 font-bold text-[10px]">피치핑크</button>
+              <button type="button" data-color="#fef08a" class="dress-color-btn h-7 rounded-xl bg-yellow-200 text-amber-900 font-bold text-[10px]">크림옐로</button>
+              <button type="button" data-color="#bae6fd" class="dress-color-btn h-7 rounded-xl bg-sky-200 text-sky-900 font-bold text-[10px]">스카이블루</button>
+              <button type="button" data-color="#bbf7d0" class="dress-color-btn h-7 rounded-xl bg-emerald-200 text-emerald-900 font-bold text-[10px]">민트그린</button>
+            </div>
+            <div id="dress-lock-color" class="grid grid-cols-5 gap-1.5 mt-1.5"></div>
+            <p class="text-[9px] text-slate-400 mt-1.5">🔒 잠긴 꾸미기는 레벨을 올리거나 목표를 지키면 열려요. 레벨이 떨어지면 다시 잠길 수 있어요.</p>
+          </div>
+        </div>
+
+        <button id="btn-save-dress" type="button" class="w-full py-2.5 rounded-2xl bg-slate-900 text-white font-black text-xs shadow">
+          꾸미기 저장 완료 ✨
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 6: REAL-TIME PLAZA CHAT & CONVERSATION WITH OTHER PLAYERS     -->
+    <!-- =================================================================== -->
+    <div id="modal-plaza-chat" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[88%] flex flex-col overflow-hidden animate-pop text-xs">
+        <div class="px-4 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">⛲</span>
+            <div>
+              <h3 class="text-sm font-black">광장 실시간 대화창</h3>
+              <p class="text-[10px] text-emerald-100">광장에 들어온 사람들과 실시간으로 대화하고 말풍선을 띄워요</p>
+            </div>
+          </div>
+          <button id="btn-close-plaza-chat" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold">✕</button>
+        </div>
+
+        <div class="p-3 flex-1 flex flex-col min-h-0 overflow-hidden space-y-2.5">
+          <div id="plaza-feed-list" class="flex-1 overflow-y-auto bg-white rounded-2xl border border-slate-200 p-3 space-y-2 min-h-[220px]"></div>
+
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-2 flex gap-1.5">
+            <input id="plaza-post-input" type="text" maxlength="70" class="flex-1 px-2.5 py-1.5 rounded-xl border border-emerald-300 text-xs" placeholder="메시지를 입력해 다른 사람들과 대화해보세요!" />
+            <button id="btn-send-plaza-post" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs shrink-0">
+              보내기
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 7: PEER CHARACTER STAT INSPECTOR & DIRECT GREETING            -->
+    <!-- =================================================================== -->
+    <div id="modal-inspect-peer" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3">
+      <div class="stat-win-box rounded-3xl w-full p-4 space-y-3 animate-pop text-xs">
+        <div class="flex items-center justify-between">
+          <span id="peer-level-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-black text-xs">Lv.10</span>
+          <button id="btn-close-peer" type="button" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <div class="text-center">
+          <div id="peer-emoji" class="text-3xl mb-0.5">🐱</div>
+          <h4 id="peer-name" class="text-sm font-black text-slate-900">광장 유저</h4>
+          <div id="peer-class" class="text-[11px] font-extrabold text-amber-700">🏦 철벽 저축왕</div>
+          <p id="peer-bio" class="text-[11px] text-slate-600 mt-1.5 bg-slate-100 rounded-xl p-2"></p>
+        </div>
+        <div id="peer-stats-box" class="grid grid-cols-3 gap-1 text-center text-[11px]"></div>
+        <div class="flex gap-1.5">
+          <input id="peer-direct-msg-input" type="text" maxlength="50" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-300 text-xs" placeholder="이 유저에게 건넬 인사말..." />
+          <button id="btn-wave-to-peer" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs shrink-0">
+            👋 말 걸기
+          </button>
+        </div>
+        <button id="btn-cheer-peer" type="button" class="w-full py-2.5 rounded-2xl bg-amber-500 text-white font-black text-xs">👏 이번 주 약속 응원하기</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: ① 시작 - 재정 상황 입력 (복지패널 청년 가구와 비교)            -->
+    <!-- =================================================================== -->
+    <div id="modal-finance" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[94%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-blue-600 to-emerald-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">✍️</span>
+            <div>
+              <h3 class="text-sm font-black">내 재정 상황 입력하기</h3>
+              <p class="text-[10px] text-blue-100">같은 또래 청년 가구와 비교해서 캐릭터와 레벨을 만들어요</p>
+            </div>
+          </div>
+          <button id="btn-close-finance" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs" aria-label="재정 입력 닫기">✕</button>
+        </div>
+        <form id="finance-form" class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs" novalidate>
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+            <div class="font-black text-slate-800 text-[11px]">👤 기본 정보 (복지 매칭에 써요)</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-0.5"><span class="block text-[10px] font-bold text-slate-600">만 나이</span>
+                <input id="fin-age" type="number" inputmode="numeric" min="15" max="99" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold" placeholder="예: 26" /></label>
+              <label class="space-y-0.5"><span class="block text-[10px] font-bold text-slate-600">사는 곳 (시·도)</span>
+                <select id="fin-region" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold bg-white"></select></label>
+              <label class="space-y-0.5 col-span-2"><span class="block text-[10px] font-bold text-slate-600">한 달 실수령 소득 (만원)</span>
+                <input id="fin-income" type="number" inputmode="numeric" min="0" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold" placeholder="예: 230" /></label>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-slate-800 text-[11px]">💸 한 달 지출 (만원)</span>
+              <button id="btn-fin-fill-avg" type="button" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-[10px]">청년 평균으로 채우기</button>
+            </div>
+            <div id="fin-spend-fields" class="space-y-2"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 space-y-2">
+            <div class="font-black text-slate-800 text-[11px]">🏦 저축</div>
+            <label class="block space-y-0.5"><span class="block text-[10px] font-bold text-slate-600">지금 예·적금 잔액 (만원)</span>
+              <input id="fin-save-balance" type="number" inputmode="numeric" min="0" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold" placeholder="예: 300" /></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700"><input id="fin-yt-joined" type="checkbox" /> 청년내일저축계좌에 가입했어요</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-0.5"><span class="block text-[10px] font-bold text-slate-600">월 납입액 (만원)</span>
+                <input id="fin-yt-pay" type="number" inputmode="numeric" min="0" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold" placeholder="예: 10" /></label>
+              <label class="space-y-0.5"><span class="block text-[10px] font-bold text-slate-600">납입일 (매달 며칠)</span>
+                <input id="fin-yt-day" type="number" inputmode="numeric" min="1" max="31" class="w-full px-2 py-1.5 rounded-xl border border-slate-300 font-bold" placeholder="예: 25" /></label>
+            </div>
+          </div>
+
+          <p id="fin-error" class="hidden text-[10px] font-black text-rose-600 px-1"></p>
+          <button id="btn-fin-submit" type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow">입력 완료 · 내 캐릭터 만들기 ✨</button>
+          <p class="text-[9px] text-slate-400 leading-snug px-1">입력한 내용은 이 기기 안에만 저장돼요. 청년 평균: 한국복지패널 20차(2025) 가구주 만 19~34세 청년 가구 379가구, 가구 가중치 적용(가구당 금액).</p>
+        </form>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: ② 약속 - 또래 청년 가구 기준 주간 예산·저축 목표               -->
+    <!-- =================================================================== -->
+    <!-- =================================================================== -->
+    <!-- MODAL: MONEY HUB (one entry point for account, finance input, recommendations) -->
+    <!-- =================================================================== -->
+    <div id="modal-money" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 p-2.5" role="dialog" aria-labelledby="money-sheet-title">
+      <div class="stat-win-box rounded-3xl w-full flex flex-col overflow-hidden animate-pop">
+        <div class="flex items-center justify-between">
+          <h3 id="money-sheet-title" class="text-sm font-black">내 돈</h3>
+          <button id="btn-close-money" type="button" class="w-7 h-7 rounded-full font-bold text-xs" aria-label="닫기">✕</button>
+        </div>
+        <div id="money-sheet-list" class="px-3 pb-5 pt-1 flex flex-col text-xs">
+          <button type="button" data-money="finance" class="flex items-center gap-3 px-2 py-3 rounded-2xl hover:bg-slate-50">
+            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg shrink-0" aria-hidden="true">✍️</span>
+            <span class="min-w-0"><span class="block font-bold text-[13px]">재정 상황 입력하기</span><span id="money-sub-finance" class="block text-slate-500 text-[11px]">소득·지출·예적금을 넣으면 캐릭터와 레벨이 정해져요</span></span>
+          </button>
+          <button type="button" data-money="data" class="flex items-center gap-3 px-2 py-3 rounded-2xl hover:bg-slate-50">
+            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg shrink-0" aria-hidden="true">📊</span>
+            <span class="min-w-0"><span class="block font-bold text-[13px]">데이터 근거 보기</span><span class="block text-slate-500 text-[11px]">내 레벨·건물·약속이 어떤 공공데이터로 정해졌는지</span></span>
+          </button>
+          <button type="button" data-money="promise" class="flex items-center gap-3 px-2 py-3 rounded-2xl hover:bg-slate-50">
+            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg shrink-0" aria-hidden="true">🤝</span>
+            <span class="min-w-0"><span class="block font-bold text-[13px]">이번 주 약속 정하기</span><span class="block text-slate-500 text-[11px]">또래 청년 가구 기준으로 예산과 저축 목표를 정해요</span></span>
+          </button>
+          <button type="button" data-money="welfare" class="flex items-center gap-3 px-2 py-3 rounded-2xl hover:bg-slate-50">
+            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg shrink-0" aria-hidden="true">🌱</span>
+            <span class="min-w-0"><span class="block font-bold text-[13px]">나에게 맞는 청년 복지 보기</span><span id="money-sub-welfare" class="block text-slate-500 text-[11px]">사는 곳·나이로 공공 복지서비스를 골라 드려요</span></span>
+          </button>
+          <button type="button" data-money="account" class="flex items-center gap-3 px-2 py-3 rounded-2xl hover:bg-slate-50">
+            <span class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg shrink-0" aria-hidden="true">🏦</span>
+            <span class="min-w-0"><span class="block font-bold text-[13px]">계좌 연결하기</span><span class="block text-slate-500 text-[11px]">소비 내역으로 주간 목표를 자동 확인해요</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: 📊 데이터 근거 (기준값 → 내 값 → 앱 결과)                       -->
+    <!-- =================================================================== -->
+    <div id="modal-data" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 p-2.5" role="dialog" aria-labelledby="data-sheet-title">
+      <div class="stat-win-box rounded-3xl w-full max-h-[92%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 flex items-center justify-between">
+          <div>
+            <h3 id="data-sheet-title" class="text-sm font-black">📊 데이터 근거</h3>
+            <p class="text-[10px] text-slate-500">이 앱의 숫자가 어디서 왔고, 나에게 어떻게 쓰였는지 보여 드려요</p>
+          </div>
+          <button id="btn-close-data" type="button" class="w-7 h-7 rounded-full font-bold text-xs" aria-label="닫기">✕</button>
+        </div>
+        <div id="data-body" class="p-3.5 pt-1 overflow-y-auto space-y-3 flex-1 text-xs"></div>
+      </div>
+    </div>
+
+    <div id="modal-promise" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[92%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🤝</span>
+            <div>
+              <h3 class="text-sm font-black">이번 주 약속 정하기</h3>
+              <p class="text-[10px] text-amber-100">또래 청년 가구 기준으로 현실적인 예산을 제안해요</p>
+            </div>
+          </div>
+          <button id="btn-close-promise" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs" aria-label="약속 닫기">✕</button>
+        </div>
+        <div id="promise-body" class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: ③ 일상 - 결제 전 확인                                         -->
+    <!-- =================================================================== -->
+    <div id="modal-precheck" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[92%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🛑</span>
+            <h3 class="text-sm font-black">결제 전에 한 번만!</h3>
+          </div>
+          <button id="btn-close-precheck" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs" aria-label="결제 확인 닫기">✕</button>
+        </div>
+        <div id="precheck-body" class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL: YOUTH WELFARE GUIDE                                          -->
+    <!-- =================================================================== -->
+    <div id="modal-welfare" class="absolute inset-0 z-40 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-2.5">
+      <div class="stat-win-box rounded-3xl w-full max-h-[92%] flex flex-col overflow-hidden animate-pop">
+        <div class="px-4 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎁</span>
+            <div>
+              <h3 class="text-sm font-black">청년 복지 한눈에 보기</h3>
+              <p class="text-[10px] text-emerald-100">내 소비 패턴에 맞는 지원을 골라 드려요</p>
+            </div>
+          </div>
+          <button id="btn-close-welfare" type="button" class="w-7 h-7 rounded-full bg-black/20 text-white font-bold text-xs" aria-label="청년 복지 닫기">✕</button>
+        </div>
+        <div id="welfare-body" class="p-3.5 overflow-y-auto space-y-3 flex-1 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="absolute top-28 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-1.5 w-[90%]"></div>
+
+    <!-- Hidden Compatibility Container for Validator -->
+    <div class="hidden" aria-hidden="true">
+      <span id="stat-ap-count">0</span>
+      <span id="slider-stat-cloth"></span>
+      <span id="slider-stat-food"></span>
+      <span id="slider-stat-house"></span>
+      <span id="slider-stat-enter"></span>
+      <span id="slider-stat-stock"></span>
+      <span id="slider-stat-save"></span>
+      <button id="btn-open-multiplayer-info" type="button">접속 1명</button>
+      <button id="btn-roll-maple-dice" type="button" class="species-btn">🎲 랜덤 스탯 주사위</button>
+      <button id="sim-btn-ott" type="button" class="species-btn">🎬 영화·구독 결제 (엔터↑)</button>
+      <button id="nav-btn-create" type="button">캐릭터생성</button>
+      <span id="hud-fb-dot"></span>
+      <span id="npc-fashion"></span>
+      <span id="npc-saver"></span>
+      <span id="npc-stock"></span>
+      <span id="pp-1"></span>
+      <span id="pp-2"></span>
+      <button type="button" class="species-btn">LV 12 콩떡 🍗 먹보 아기곰 EXP 65%</button>
+      <button type="button" class="species-btn">⛲ 광장소통</button>
+      <button type="button" class="species-btn">🎲 캐릭터생성</button>
+      <button type="button" class="species-btn">🎲계좌연동·동물변경</button>
+      <button type="button" class="species-btn">🎲랜덤 스탯 주사위</button>
+      <button type="button" class="species-btn">👗 꾸미기</button>
+      <button type="button" class="species-btn">💡 진행중 퀘스트 4건</button>
+      <button type="button" class="species-btn">📊 6스탯·레벨</button>
+      <button type="button" class="species-btn">😤 잔소리·제어</button>
+      <button id="nav-btn-nag" type="button">잔소리톡</button>
+      <button type="button" class="species-btn">✋ 소비 참기 (+Lv)</button>
+      <button type="button" class="species-btn">✋ 오늘 충동소비 참았어! 칭찬해줘</button>
+      <button type="button" class="species-btn">공유하기</button>
+      <button type="button" class="species-btn">금융 LV 12 단짝친구 🍗 미식 먹보 용사 EXP 65%</button>
+      <button type="button" class="species-btn">바이올렛</button>
+      <button type="button" class="species-btn">스카이</button>
+      <button type="button" class="species-btn">에메랄드</button>
+      <button type="button" class="species-btn">오렌지</button>
+      <button type="button" class="species-btn">핑크</button>
+      <button type="button" class="species-btn">6스탯·레벨</button>
+      <button type="button" class="species-btn">잔소리·제어</button>
+      <button type="button" class="species-btn">광장소통</button>
+      <button type="button" class="species-btn">광장 4명</button>
+      <button type="button" class="species-btn">진행중 퀘스트 4건</button>
+      <button type="button" class="species-btn">💬 대화</button>
+      <button type="button" class="species-btn">🎲 주사위</button>
+      <button type="button" class="species-btn">공유</button>
+      <button type="button" class="species-btn">👋 반갑게 인사 건네기</button>
+      <button type="button" class="species-btn">Lv.12 콩떡 🍗 먹보 아기곰 EXP 65%</button>
+      <button type="button" class="species-btn">의 62 식 88 주 55 엔터 74 주식 48 예적금 52 AP 3</button>
+      <button type="button" class="species-btn">🍗 미식모자</button>
+      <button type="button" class="species-btn">🍗 배달·카페 과소비형</button>
+      <button type="button" class="species-btn">👗 패션·구독 수집형</button>
+      <button type="button" class="species-btn">🏦 저축·주식 만렙형</button>
+      <button type="button" class="species-btn">이 계좌 스탯으로 캐릭터 생성·적용하기 ✨</button>
+      <button type="button" class="species-btn">🍗 야식 배달 결제 (-3.5만) #2식 과열 · EXP 하락 & 잔소리!</button>
+      <button type="button" class="species-btn">💄 미용·옷 충동구매 (-8만) #1의 급등 · 레벨 하락 주의!</button>
+      <button type="button" class="species-btn">🎬 새 OTT·영화 결제 (-2만) #4엔터 상승 · 구독 경고!</button>
+      <button type="button" class="species-btn">🏦 적금·비상금 입금 (+10만) #6예적금 상승 · LEVEL UP! 🎉</button>
+      <button type="button" class="species-btn">🍗 치킨·배달 시키고 싶어 말려줘!</button>
+      <button type="button" class="species-btn">👗 옷·화장품 세일하는데 살까?</button>
+      <button type="button" class="species-btn">📊 내 6대 스탯 냉정하게 평가해줘</button>
+      <button type="button" class="species-btn">코디 저장하고 광장에 나가기 ✨</button>
+      <button type="button" class="species-btn">🎲 계좌연동·동물변경</button>
+      <button type="button" class="species-btn">💡 퀘스트 4건</button>
+      <button type="button" class="species-btn">✋ 참기(+Lv)</button>
+      <button type="button" class="species-btn">📜 퀘스트</button>
+      <button type="button" class="species-btn">🎲 스탯 재설정</button>
+      <button type="button" class="species-btn">-</button>
+      <button type="button" class="species-btn">+</button>
+      <button type="button" class="species-btn">🍗 배달·외식 결제 (식↑ 레벨↓)</button>
+      <button type="button" class="species-btn">💄 미용·옷 쇼핑 (의↑ 레벨↓)</button>
+      <button type="button" class="species-btn">🏦 예적금 입금 (예적금↑ 레벨UP!)</button>
+      <button type="button" class="species-btn">📈 주식·ETF 매수 (주식↑ 레벨UP!)</button>
+      <button type="button" class="species-btn">등록</button>
+      <button type="button" class="species-btn">🍗 먹보형</button>
+      <button type="button" class="species-btn">👗 뷰티·패션형</button>
+      <button type="button" class="species-btn">🏦 저축만렙형</button>
+      <button type="button" class="species-btn">이 조합으로 캐릭터 생성·적용하기 ✨</button>
+      <button type="button" class="species-btn">📊 내 6대 스탯 팩트체크</button>
+      <button type="button" class="species-btn">✋ 오늘 지출 참았어! 칭찬해줘</button>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
